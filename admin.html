@@ -51,7 +51,6 @@
 </head>
 <body x-data="adminApp()" x-init="init()" class="min-h-screen">
 
-  <!-- جاري التحميل -->
   <div x-show="bootLoading" class="fixed inset-0 flex items-center justify-center bg-[#F3ECE8] z-50">
     <div class="text-center">
       <div class="w-16 h-16 border-4 border-[#C59B5F] border-t-transparent rounded-full animate-spin mx-auto"></div>
@@ -59,7 +58,6 @@
     </div>
   </div>
 
-  <!-- شاشة الدخول -->
   <template x-if="!bootLoading && !user">
     <div class="min-h-screen flex items-center justify-center p-4">
       <div class="card max-w-md w-full p-8">
@@ -95,7 +93,6 @@
     </div>
   </template>
 
-  <!-- لوحة التحكم -->
   <template x-if="!bootLoading && user && isAdmin">
     <div>
       <header class="bg-[#141210] text-[#FAF7F2] sticky top-0 z-30 shadow-lg">
@@ -122,7 +119,6 @@
 
       <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
 
-        <!-- الإحصائيات -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <div class="card p-4">
             <i class="ph ph-package text-2xl text-[#C59B5F]"></i>
@@ -146,7 +142,6 @@
           </div>
         </div>
 
-        <!-- التبويبات -->
         <div class="flex gap-2 border-b border-[#E9DED8]">
           <button @click="tab='orders'" class="px-5 py-3 font-bold text-sm transition-all border-b-2 -mb-px"
             :class="tab==='orders' ? 'border-[#141210] text-[#141210]' : 'border-transparent text-[#141210]/60 hover:text-[#141210]'">
@@ -160,7 +155,6 @@
           </button>
         </div>
 
-        <!-- تبويب الطلبات -->
         <div x-show="tab==='orders'" class="space-y-4">
           <div class="flex flex-wrap gap-2">
             <template x-for="f in statusFilters" :key="f.key">
@@ -219,7 +213,6 @@
           </div>
         </div>
 
-        <!-- تبويب المنتجات -->
         <div x-show="tab==='products'" class="space-y-4">
           <div class="flex justify-between items-center gap-2">
             <div class="relative flex-1 max-w-md">
@@ -279,7 +272,6 @@
     </div>
   </template>
 
-  <!-- ليس أدمن -->
   <template x-if="!bootLoading && user && !isAdmin">
     <div class="min-h-screen flex items-center justify-center p-4">
       <div class="card max-w-md w-full p-8 text-center">
@@ -297,7 +289,6 @@
     </div>
   </template>
 
-  <!-- نافذة المنتج -->
   <div x-cloak x-show="productModalOpen" @click.self="productModalOpen=false"
     class="fixed inset-0 z-50 flex sm:items-center items-end justify-center bg-black/60 backdrop-blur-sm">
     <div class="bg-[#F3ECE8] w-full sm:max-w-2xl max-h-[95vh] sm:max-h-[90vh] flex flex-col sm:rounded-2xl rounded-t-3xl shadow-2xl">
@@ -349,4 +340,539 @@
               <option value="perfume">عطر</option>
               <option value="makeup">مكياج</option>
               <option value="jewelry">مجوهرات</option>
-              <
+              <option value="accessories">إكسسوارات</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">اسم الفئة (بالعربية)</label>
+            <input x-model="productForm.category_label" type="text" class="input-base" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">الثمن (د.م.) *</label>
+            <input x-model.number="productForm.price" type="number" min="0" step="1" class="input-base" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">المخزون</label>
+            <input x-model.number="productForm.stock" type="number" min="0" class="input-base" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">الوصف</label>
+          <textarea x-model="productForm.description" rows="3" class="input-base resize-none"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">شارة (Badge)</label>
+            <input x-model="productForm.badge" type="text" placeholder="مثال: جديد، رائج" class="input-base" />
+          </div>
+          <div class="flex items-end gap-3 pb-2">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input x-model="productForm.best_seller" type="checkbox" class="w-4 h-4 accent-[#C59B5F]" />
+              <span class="text-xs font-bold">الأكثر مبيعاً</span>
+            </label>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 cursor-pointer pb-2">
+          <input x-model="productForm.is_active" type="checkbox" class="w-4 h-4 accent-[#C59B5F]" />
+          <span class="text-xs font-bold">ظاهر في الموقع</span>
+        </label>
+
+        <template x-if="productForm.type === 'perfume'">
+          <div class="bg-white rounded-xl p-4 border border-[#E9DED8] space-y-3">
+            <h4 class="font-bold text-sm text-[#C59B5F]">تفاصيل العطر</h4>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">الحجم</label>
+                <input x-model="productForm.volume" type="text" placeholder="100 مل" class="input-base" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">التركيز</label>
+                <input x-model="productForm.concentration" type="text" placeholder="Eau de Parfum" class="input-base" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">النوتات العليا</label>
+              <input x-model="productForm.notes_top" type="text" placeholder="برغموت، فلفل وردي..." class="input-base" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">نوتات القلب</label>
+              <input x-model="productForm.notes_heart" type="text" placeholder="ياسمين، ورد..." class="input-base" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">نوتات القاعدة</label>
+              <input x-model="productForm.notes_base" type="text" placeholder="عنبر، فانيليا..." class="input-base" />
+            </div>
+          </div>
+        </template>
+
+        <template x-if="productForm.type === 'makeup'">
+          <div class="bg-white rounded-xl p-4 border border-[#E9DED8] space-y-3">
+            <h4 class="font-bold text-sm text-[#C59B5F]">تفاصيل المكياج</h4>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">النوع</label>
+                <input x-model="productForm.finish" type="text" placeholder="مطفي، شيمر..." class="input-base" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">التغطية</label>
+                <input x-model="productForm.coverage" type="text" placeholder="كاملة..." class="input-base" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">الدرجات اللونية</label>
+              <textarea x-model="productForm.shades_text" rows="3" placeholder="روز وود | #B56E6D" class="input-base resize-none text-xs"></textarea>
+              <p class="text-[10px] text-[#141210]/55 mt-1">كل درجة في سطر: الاسم | اللون (HEX)</p>
+            </div>
+          </div>
+        </template>
+
+        <template x-if="productForm.type === 'jewelry' || productForm.type === 'accessories'">
+          <div class="bg-white rounded-xl p-4 border border-[#E9DED8] space-y-3">
+            <h4 class="font-bold text-sm text-[#C59B5F]">تفاصيل المنتج</h4>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold mb-1">الخامة</label>
+                <input x-model="productForm.material" type="text" placeholder="ذهب عيار 18..." class="input-base" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1">اللمسة النهائية</label>
+                <input x-model="productForm.finish" type="text" placeholder="لامع، مطفي..." class="input-base" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">المقاسات</label>
+              <input x-model="productForm.sizes_text" type="text" placeholder="40 سم، 45 سم، 50 سم" class="input-base" />
+            </div>
+          </div>
+        </template>
+
+      </div>
+
+      <div class="p-4 bg-white border-t border-[#E9DED8] flex gap-2 sm:rounded-b-2xl">
+        <button type="button" @click="productModalOpen=false" class="btn-ghost flex-1 justify-center">إلغاء</button>
+        <button type="button" @click="saveProduct()" :disabled="saving" class="btn-primary flex-1 justify-center">
+          <template x-if="!saving"><span class="flex items-center gap-2"><i class="ph ph-check"></i> حفظ</span></template>
+          <template x-if="saving"><span class="flex items-center gap-2"><span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span> جاري...</span></template>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div x-cloak x-show="orderDetailOpen" @click.self="orderDetailOpen=false"
+    class="fixed inset-0 z-50 flex sm:items-center items-end justify-center bg-black/60 backdrop-blur-sm">
+    <div class="bg-[#F3ECE8] w-full sm:max-w-2xl max-h-[95vh] sm:max-h-[90vh] flex flex-col sm:rounded-2xl rounded-t-3xl shadow-2xl">
+      <template x-if="activeOrder">
+        <div class="flex flex-col h-full">
+          <div class="p-5 bg-white border-b border-[#E9DED8] flex items-center justify-between sm:rounded-t-2xl">
+            <div>
+              <h3 class="font-editorial text-2xl font-bold">تفاصيل الطلب</h3>
+              <p class="text-xs font-bold text-[#C59B5F] mt-0.5" dir="ltr" x-text="activeOrder.order_number"></p>
+            </div>
+            <button @click="orderDetailOpen=false" class="w-9 h-9 rounded-lg hover:bg-[#141210] hover:text-white flex items-center justify-center">
+              <i class="ph ph-x"></i>
+            </button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-5 space-y-4">
+            <div class="card p-4">
+              <label class="block text-xs font-bold mb-2">حالة الطلب</label>
+              <select :value="activeOrder.status" @change="updateOrderStatus(activeOrder, $event.target.value)" class="input-base">
+                <option value="pending">قيد الانتظار</option>
+                <option value="confirmed">مؤكد</option>
+                <option value="shipped">في الطريق</option>
+                <option value="delivered">تم التسليم</option>
+                <option value="cancelled">ملغى</option>
+              </select>
+              <div class="grid grid-cols-2 gap-3 mt-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1">رقم التتبع</label>
+                  <input :value="activeOrder.tracking_code || ''" @change="updateOrderField('tracking_code', $event.target.value)" type="text" placeholder="SF-123456" class="input-base text-xs" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">شركة الشحن</label>
+                  <input :value="activeOrder.carrier || ''" @change="updateOrderField('carrier', $event.target.value)" type="text" placeholder="Sendit" class="input-base text-xs" />
+                </div>
+              </div>
+            </div>
+
+            <div class="card p-4">
+              <h4 class="font-bold text-sm mb-3 text-[#C59B5F]">بيانات العميلة</h4>
+              <div class="space-y-2 text-sm">
+                <div><span class="text-xs text-[#141210]/60">الاسم: </span><strong x-text="activeOrder.customer_name"></strong></div>
+                <div><span class="text-xs text-[#141210]/60">الهاتف: </span><strong dir="ltr" x-text="activeOrder.customer_phone"></strong></div>
+                <div><span class="text-xs text-[#141210]/60">المدينة: </span><strong x-text="activeOrder.customer_city"></strong></div>
+                <div><span class="text-xs text-[#141210]/60">العنوان: </span><span x-text="activeOrder.customer_address"></span></div>
+              </div>
+              <a :href="'https://wa.me/' + normalizePhone(activeOrder.customer_phone)" target="_blank"
+                class="mt-3 inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-2 rounded-lg">
+                <i class="ph ph-whatsapp-logo"></i> تواصل عبر واتساب
+              </a>
+            </div>
+
+            <div class="card p-4">
+              <h4 class="font-bold text-sm mb-3 text-[#C59B5F]">المنتجات المطلوبة</h4>
+              <div class="space-y-2">
+                <template x-for="(item, i) in activeOrder.items" :key="i">
+                  <div class="flex justify-between text-sm py-1.5 border-b border-[#E9DED8] last:border-0">
+                    <div>
+                      <div class="font-bold" x-text="item.name"></div>
+                      <div class="text-xs text-[#141210]/60">
+                        <span x-text="'الكمية: ' + item.qty"></span>
+                        <template x-if="item.variant"><span x-text="' • ' + item.variant"></span></template>
+                      </div>
+                    </div>
+                    <div class="font-bold text-[#A67F3D]" x-text="Number(item.price * item.qty).toLocaleString('en-US') + ' د.م.'"></div>
+                  </div>
+                </template>
+              </div>
+              <div class="mt-3 pt-3 border-t border-[#E9DED8] space-y-1 text-sm">
+                <div class="flex justify-between text-xs"><span class="text-[#141210]/60">المجموع الفرعي:</span><span x-text="Number(activeOrder.subtotal).toLocaleString('en-US') + ' د.م.'"></span></div>
+                <div class="flex justify-between text-xs"><span class="text-[#141210]/60">التوصيل:</span><span x-text="Number(activeOrder.shipping_fee).toLocaleString('en-US') + ' د.م.'"></span></div>
+                <template x-if="activeOrder.discount > 0">
+                  <div class="flex justify-between text-xs text-emerald-700"><span>الخصم:</span><span x-text="'- ' + Number(activeOrder.discount).toLocaleString('en-US') + ' د.م.'"></span></div>
+                </template>
+                <div class="flex justify-between font-extrabold text-base pt-2 border-t border-[#E9DED8]">
+                  <span>المجموع النهائي:</span>
+                  <span class="text-[#A67F3D]" x-text="Number(activeOrder.total).toLocaleString('en-US') + ' د.م.'"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+
+  <script>
+    const SUPABASE_URL = 'https://kkidvngemrnfzawyotze.supabase.co';
+    const SUPABASE_ANON = 'sb_publishable_ZmCDJRkHUA5BB2Lw-2CqEA_hZFMMx3x';
+
+    function adminApp() {
+      return {
+        supabase: null,
+        bootLoading: true,
+        user: null,
+        isAdmin: false,
+        loggingIn: false,
+        loginForm: { email: '', password: '' },
+        tab: 'orders',
+
+        orders: [],
+        orderFilter: 'all',
+        statusFilters: [
+          { key: 'all', label: 'الكل' },
+          { key: 'pending', label: 'قيد الانتظار' },
+          { key: 'confirmed', label: 'مؤكد' },
+          { key: 'shipped', label: 'في الطريق' },
+          { key: 'delivered', label: 'تم التسليم' },
+          { key: 'cancelled', label: 'ملغى' },
+        ],
+        orderDetailOpen: false,
+        activeOrder: null,
+
+        products: [],
+        productSearch: '',
+        productModalOpen: false,
+        productFormMode: 'new',
+        productForm: {},
+        saving: false,
+        uploading: false,
+
+        get filteredOrders() {
+          if (this.orderFilter === 'all') return this.orders;
+          return this.orders.filter(o => o.status === this.orderFilter);
+        },
+        get filteredProducts() {
+          const q = this.productSearch.trim().toLowerCase();
+          if (!q) return this.products;
+          return this.products.filter(p =>
+            (p.name || '').toLowerCase().includes(q) ||
+            (p.category_label || '').toLowerCase().includes(q)
+          );
+        },
+        get totalRevenue() {
+          return this.orders.filter(o => ['confirmed','shipped','delivered'].includes(o.status))
+            .reduce((s,o) => s + Number(o.total || 0), 0);
+        },
+
+        async init() {
+          this.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+          try {
+            const { data: { user } } = await this.supabase.auth.getUser();
+            this.user = user;
+            if (user) await this.checkAdminAndLoad();
+          } catch (e) { console.error(e); }
+          finally { this.bootLoading = false; }
+        },
+
+        async checkAdminAndLoad() {
+          try {
+            const { data, error } = await this.supabase.rpc('is_admin');
+            if (error) throw error;
+            this.isAdmin = !!data;
+            if (this.isAdmin) {
+              await Promise.all([this.loadOrders(), this.loadProducts()]);
+            }
+          } catch (e) {
+            console.error('checkAdmin error:', e);
+            this.isAdmin = false;
+          }
+        },
+
+        async login() {
+          const email = (this.$refs.emailField?.value || this.loginForm.email || '').trim();
+          const password = this.$refs.passField?.value || this.loginForm.password || '';
+          if (!email || !password) {
+            this.toast('دخّل الإيميل وكلمة المرور', 'red');
+            return;
+          }
+          this.loggingIn = true;
+          try {
+            const { data, error } = await this.supabase.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            this.user = data.user;
+            await this.checkAdminAndLoad();
+            if (!this.isAdmin) this.toast('هذا الحساب ليس لديه صلاحية الأدمن', 'red');
+            else this.toast('مرحباً بك!', 'green');
+          } catch (e) {
+            this.toast(e.message || 'فشل تسجيل الدخول', 'red');
+          } finally { this.loggingIn = false; }
+        },
+
+        async logout() {
+          await this.supabase.auth.signOut();
+          this.user = null;
+          this.isAdmin = false;
+          this.orders = [];
+          this.products = [];
+          this.toast('تم تسجيل الخروج', 'dark');
+        },
+
+        async loadOrders() {
+          const { data, error } = await this.supabase
+            .from('orders').select('*').order('created_at', { ascending: false });
+          if (!error) this.orders = data || [];
+        },
+
+        async loadProducts() {
+          const { data, error } = await this.supabase
+            .from('products').select('*').order('created_at', { ascending: false });
+          if (!error) this.products = data || [];
+        },
+
+        openOrderDetail(ord) {
+          this.activeOrder = { ...ord };
+          this.orderDetailOpen = true;
+        },
+
+        async updateOrderStatus(ord, newStatus) {
+          const { error } = await this.supabase
+            .from('orders').update({ status: newStatus, updated_at: new Date().toISOString() })
+            .eq('id', ord.id);
+          if (error) { this.toast('فشل التحديث', 'red'); return; }
+          ord.status = newStatus;
+          if (this.activeOrder && this.activeOrder.id === ord.id) this.activeOrder.status = newStatus;
+          this.toast('تم تحديث الحالة', 'green');
+        },
+
+        async updateOrderField(field, value) {
+          if (!this.activeOrder) return;
+          const update = { [field]: value || null, updated_at: new Date().toISOString() };
+          const { error } = await this.supabase
+            .from('orders').update(update).eq('id', this.activeOrder.id);
+          if (error) { this.toast('فشل التحديث', 'red'); return; }
+          this.activeOrder[field] = value;
+          const idx = this.orders.findIndex(o => o.id === this.activeOrder.id);
+          if (idx >= 0) this.orders[idx][field] = value;
+          this.toast('تم التحديث', 'green');
+        },
+
+        openNewProduct() {
+          this.productFormMode = 'new';
+          this.productForm = {
+            id: this.nextProductId(),
+            type: 'perfume',
+            category_label: 'عطور فاخرة',
+            name: '',
+            price: 0,
+            badge: '',
+            best_seller: false,
+            description: '',
+            image_url: '',
+            volume: '',
+            concentration: '',
+            notes_top: '', notes_heart: '', notes_base: '',
+            material: '',
+            finish: '',
+            coverage: '',
+            sizes_text: '',
+            shades_text: '',
+            stock: 100,
+            is_active: true,
+          };
+          this.productModalOpen = true;
+        },
+
+        openEditProduct(p) {
+          this.productFormMode = 'edit';
+          const f = {
+            id: p.id,
+            type: p.type,
+            category_label: p.category_label || '',
+            name: p.name || '',
+            price: Number(p.price || 0),
+            badge: p.badge || '',
+            best_seller: !!p.best_seller,
+            description: p.description || '',
+            image_url: p.image_url || '',
+            volume: p.volume || '',
+            concentration: p.concentration || '',
+            notes_top: '', notes_heart: '', notes_base: '',
+            material: p.material || '',
+            finish: p.finish || '',
+            coverage: p.coverage || '',
+            sizes_text: Array.isArray(p.sizes) ? p.sizes.join('، ') : '',
+            shades_text: Array.isArray(p.shades) ? p.shades.map(s => `${s.name} | ${s.hex}`).join('\n') : '',
+            stock: p.stock ?? 100,
+            is_active: p.is_active !== false,
+          };
+          if (p.notes && typeof p.notes === 'object') {
+            f.notes_top = p.notes.top || '';
+            f.notes_heart = p.notes.heart || '';
+            f.notes_base = p.notes.base || '';
+          }
+          this.productForm = f;
+          this.productModalOpen = true;
+        },
+
+        async saveProduct() {
+          if (this.saving) return;
+          if (!this.productForm.name?.trim()) {
+            this.toast('اسم المنتج مطلوب', 'red');
+            return;
+          }
+          this.saving = true;
+          try {
+            const f = this.productForm;
+            const payload = {
+              id: f.id,
+              type: f.type,
+              category_label: f.category_label || this.typeToLabel(f.type),
+              name: f.name.trim(),
+              price: Number(f.price),
+              badge: f.badge || '',
+              best_seller: !!f.best_seller,
+              description: f.description || '',
+              image_url: f.image_url || '',
+              stock: Number(f.stock) || 0,
+              is_active: f.is_active !== false,
+              volume: f.type === 'perfume' ? (f.volume || null) : null,
+              concentration: f.type === 'perfume' ? (f.concentration || null) : null,
+              notes: f.type === 'perfume' && (f.notes_top || f.notes_heart || f.notes_base)
+                ? { top: f.notes_top || '', heart: f.notes_heart || '', base: f.notes_base || '' } : null,
+              material: (f.type === 'jewelry' || f.type === 'accessories') ? (f.material || null) : null,
+              finish: (f.type === 'makeup' || f.type === 'jewelry' || f.type === 'accessories') ? (f.finish || null) : null,
+              coverage: f.type === 'makeup' ? (f.coverage || null) : null,
+              sizes: (f.type === 'jewelry' || f.type === 'accessories') && f.sizes_text
+                ? f.sizes_text.split(/[،,]/).map(s => s.trim()).filter(Boolean) : null,
+              shades: f.type === 'makeup' && f.shades_text
+                ? f.shades_text.split('\n').map(l => l.trim()).filter(Boolean).map(line => {
+                    const [name, hex] = line.split('|').map(s => s.trim());
+                    return { name: name || '', hex: hex || '#000000' };
+                  })
+                : null,
+            };
+
+            let error;
+            if (this.productFormMode === 'edit') {
+              ({ error } = await this.supabase.from('products').update(payload).eq('id', f.id));
+            } else {
+              ({ error } = await this.supabase.from('products').insert(payload));
+            }
+            if (error) throw error;
+
+            this.productModalOpen = false;
+            this.toast(this.productFormMode === 'edit' ? 'تم تعديل المنتج' : 'تمت إضافة المنتج', 'green');
+            await this.loadProducts();
+          } catch (e) {
+            this.toast(e.message || 'خطأ في الحفظ', 'red');
+          } finally { this.saving = false; }
+        },
+
+        async deleteProduct(p) {
+          if (!confirm(`هل تريدين حذف "${p.name}"؟`)) return;
+          const { error } = await this.supabase.from('products').delete().eq('id', p.id);
+          if (error) { this.toast('فشل الحذف', 'red'); return; }
+          this.toast('تم حذف المنتج', 'green');
+          await this.loadProducts();
+        },
+
+        async uploadImage(e) {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          this.uploading = true;
+          try {
+            const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+            const fileName = `product-${Date.now()}-${Math.random().toString(36).substring(2,6)}.${ext}`;
+            const { error } = await this.supabase.storage
+              .from('products').upload(fileName, file, { cacheControl: '3600', upsert: false });
+            if (error) throw error;
+            const { data: urlData } = this.supabase.storage.from('products').getPublicUrl(fileName);
+            this.productForm.image_url = urlData.publicUrl;
+            this.toast('تم رفع الصورة', 'green');
+          } catch (err) {
+            this.toast('فشل رفع الصورة: ' + (err.message || ''), 'red');
+          } finally {
+            this.uploading = false;
+            e.target.value = '';
+          }
+        },
+
+        nextProductId() {
+          if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+            return window.crypto.randomUUID();
+          }
+          return 'prod-' + Date.now() + '-' + Math.random().toString(36).substring(2, 10);
+        },
+
+        typeToLabel(t) {
+          return { perfume: 'عطور فاخرة', makeup: 'مكياج', jewelry: 'قلائد ومجوهرات', accessories: 'إكسسوارات' }[t] || '';
+        },
+
+        statusLabel(s) {
+          return { pending: 'قيد الانتظار', confirmed: 'مؤكد', shipped: 'في الطريق', delivered: 'تم التسليم', cancelled: 'ملغى' }[s] || s;
+        },
+
+        normalizePhone(p) {
+          let n = String(p || '').replace(/\D/g, '');
+          if (n.startsWith('0')) n = '212' + n.slice(1);
+          if (n.startsWith('212')) return n;
+          if (n.length === 9) return '212' + n;
+          return n;
+        },
+
+        toast(text, tone = 'dark') {
+          const bg = { dark: '#141210', gold: '#C59B5F', green: '#059669', red: '#DC2626' };
+          if (window.Toastify) {
+            Toastify({
+              text, duration: 2800, gravity: 'bottom', position: 'right',
+              style: { background: bg[tone] || bg.dark, color: '#FAF7F2' }
+            }).showToast();
+          }
+        }
+      };
+    }
+  </script>
+
+</body>
+</html>
